@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `PETABYTE`, `EXABYTE`, `PEBIBYTE` and `EXBIBYTE` as exact `u64` byte
+  counts in `use-computing-constants` and the facade's computing module and prelude.
 - Release automation verifies recorded archives independently and runs
   isolated crates.io consumers after publication.
 

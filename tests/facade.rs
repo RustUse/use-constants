@@ -54,6 +54,18 @@ fn feature_computing_constants() {
     assert_eq!(direct, TEBIBYTE);
 }
 
+#[cfg(feature = "computing-constants")]
+#[test]
+fn large_storage_units_are_available_through_both_paths() {
+    use use_constants::computing;
+    use use_constants::prelude::{EXABYTE, EXBIBYTE, PEBIBYTE, PETABYTE};
+
+    assert_eq!(computing::PETABYTE, PETABYTE);
+    assert_eq!(computing::EXABYTE, EXABYTE);
+    assert_eq!(computing::PEBIBYTE, PEBIBYTE);
+    assert_eq!(computing::EXBIBYTE, EXBIBYTE);
+}
+
 #[cfg(feature = "physical-constants")]
 #[test]
 fn feature_physical_constants() {

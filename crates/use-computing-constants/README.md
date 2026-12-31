@@ -17,16 +17,26 @@ let whole_gigabytes = TEBIBYTE / GIGABYTE;
 assert_eq!(whole_gigabytes, 1099);
 ```
 
+## Larger storage units
+
+The workspace extends the units in `0.2.0` with four more exact byte counts.
+
+| Decimal unit | Bytes | Binary unit | Bytes |
+| --- | ---: | --- | ---: |
+| `PETABYTE` (PB) | 10¹⁵ | `PEBIBYTE` (PiB) | 2⁵⁰ |
+| `EXABYTE` (EB) | 10¹⁸ | `EXBIBYTE` (EiB) | 2⁶⁰ |
+
 ## Definitions and precision
 
 An octet has eight bits, two nibbles and 256 possible values. Those counts
-remain `usize`. The eight storage sizes use `u64` in 0.2.0 so a terabyte and a
-tebibyte fit even on a 32-bit target. Use `usize::try_from` and handle overflow
-before indexing or allocating.
+remain `usize`. All twelve storage sizes use `u64`, so even an exbibyte fits on
+a 32-bit target. Use `usize::try_from` and handle overflow before indexing or
+allocating.
 
-[IEC binary prefixes and SI decimal prefixes](https://physics.nist.gov/cuu/Units/binary.html)
-use powers of 1024 (KiB through TiB) and powers of 1000 (kB through TB)
-respectively. All counts are exact bytes.
+The [NIST prefix table](https://physics.nist.gov/cuu/Units/binary.html)
+compares IEC 60027-2 Amendment 2 binary prefixes with SI decimal prefixes.
+Each step from KiB through EiB multiplies the byte count by 1024.
+Each step from kB through EB multiplies it by 1000.
 
 ## Scope
 
