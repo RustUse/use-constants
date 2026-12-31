@@ -1,116 +1,51 @@
 name: Mirror Repositories
 
-"on":
-  workflow_run:
-    workflows:
-      - CI
-    types:
-      - completed
+# No automatic trigger. A reviewed destination and host key are also required.
+on:
+  workflow_dispatch:
+    inputs:
+      destination:
+        description: Approved mirror for the current main commit
+        required: true
+        type: choice
+        options: [gitlab, codeberg, sourcehut]
 
 permissions:
+  actions: read
   contents: read
+
+concurrency:
+  group: mirror-${{ inputs.destination }}
+  cancel-in-progress: false
 
 jobs:
   mirror:
-    if: >-
-      github.repository_owner == 'RustUse' &&
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push' && (
-        fromJSON(toJSON(vars)).GITLAB_MIRROR_URL != '' ||
-        fromJSON(toJSON(vars)).CODEBERG_MIRROR_URL != '' ||
-        fromJSON(toJSON(vars)).SOURCEHUT_MIRROR_URL != ''
-      )
-    runs-on: ubuntu-latest
+    if: github.repository == 'RustUse/use-constants' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     env:
-      GITLAB_MIRROR_URL: ${{ fromJSON(toJSON(vars)).GITLAB_MIRROR_URL }}
-      CODEBERG_MIRROR_URL: ${{ fromJSON(toJSON(vars)).CODEBERG_MIRROR_URL }}
-      SOURCEHUT_MIRROR_URL: ${{ fromJSON(toJSON(vars)).SOURCEHUT_MIRROR_URL }}
-      GITLAB_MIRROR_SSH_KEY: ${{ fromJSON(toJSON(secrets)).GITLAB_MIRROR_SSH_KEY }}
-      CODEBERG_MIRROR_SSH_KEY: ${{ fromJSON(toJSON(secrets)).CODEBERG_MIRROR_SSH_KEY }}
-      SOURCEHUT_MIRROR_SSH_KEY: ${{ fromJSON(toJSON(secrets)).SOURCEHUT_MIRROR_SSH_KEY }}
+      DESTINATION: ${{ inputs.destination }}
     steps:
-      - name: Validate mirror configuration
-        shell: bash
-        run: |
-          if [ -n "$GITLAB_MIRROR_URL" ] && [ -z "$GITLAB_MIRROR_SSH_KEY" ]; then
-            echo "::error::GITLAB_MIRROR_URL is set but GITLAB_MIRROR_SSH_KEY is missing"
-            exit 1
-          fi
-
-          if [ -n "$CODEBERG_MIRROR_URL" ] && [ -z "$CODEBERG_MIRROR_SSH_KEY" ]; then
-            echo "::error::CODEBERG_MIRROR_URL is set but CODEBERG_MIRROR_SSH_KEY is missing"
-            exit 1
-          fi
-
-          if [ -n "$SOURCEHUT_MIRROR_URL" ] && [ -z "$SOURCEHUT_MIRROR_SSH_KEY" ]; then
-            echo "::error::SOURCEHUT_MIRROR_URL is set but SOURCEHUT_MIRROR_SSH_KEY is missing"
-            exit 1
-          fi
-
-      - name: Create mirror clone from canonical repository
-        run: |
-          git clone --mirror \
-            "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" \
-            repo.git
-
-      - name: Configure mirror SSH keys
-        shell: bash
-        run: |
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-
-          if [ -n "$GITLAB_MIRROR_SSH_KEY" ]; then
-            printf '%s\n' "$GITLAB_MIRROR_SSH_KEY" > ~/.ssh/id_gitlab_mirror
-            chmod 600 ~/.ssh/id_gitlab_mirror
-            printf '%s\n' \
-              'Host gitlab.com' \
-              '  IdentityFile ~/.ssh/id_gitlab_mirror' \
-              '  IdentitiesOnly yes' >> ~/.ssh/config
-          fi
-
-          if [ -n "$CODEBERG_MIRROR_SSH_KEY" ]; then
-            printf '%s\n' "$CODEBERG_MIRROR_SSH_KEY" > ~/.ssh/id_codeberg_mirror
-            chmod 600 ~/.ssh/id_codeberg_mirror
-            printf '%s\n' \
-              'Host codeberg.org' \
-              '  IdentityFile ~/.ssh/id_codeberg_mirror' \
-              '  IdentitiesOnly yes' >> ~/.ssh/config
-          fi
-
-          if [ -n "$SOURCEHUT_MIRROR_SSH_KEY" ]; then
-            printf '%s\n' "$SOURCEHUT_MIRROR_SSH_KEY" > ~/.ssh/id_sourcehut_mirror
-            chmod 600 ~/.ssh/id_sourcehut_mirror
-            printf '%s\n' \
-              'Host git.sr.ht' \
-              '  IdentityFile ~/.ssh/id_sourcehut_mirror' \
-              '  IdentitiesOnly yes' >> ~/.ssh/config
-          fi
-
-      - name: Trust public forge hosts
-        shell: bash
-        run: |
-          mkdir -p ~/.ssh
-          ssh-keyscan gitlab.com >> ~/.ssh/known_hosts
-          ssh-keyscan codeberg.org >> ~/.ssh/known_hosts
-          ssh-keyscan git.sr.ht >> ~/.ssh/known_hosts
-
-      - name: Mirror to GitLab
-        if: ${{ env.GITLAB_MIRROR_URL != '' }}
-        working-directory: repo.git
-        run: |
-          git remote add gitlab "$GITLAB_MIRROR_URL"
-          git push --mirror gitlab
-
-      - name: Mirror to Codeberg or Forgejo
-        if: ${{ env.CODEBERG_MIRROR_URL != '' }}
-        working-directory: repo.git
-        run: |
-          git remote add codeberg "$CODEBERG_MIRROR_URL"
-          git push --mirror codeberg
-
-      - name: Mirror to SourceHut
-        if: ${{ env.SOURCEHUT_MIRROR_URL != '' }}
-        working-directory: repo.git
-        run: |
-          git remote add sourcehut "$SOURCEHUT_MIRROR_URL"
-          git push --mirror sourcehut
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a reviewed destination and successful main push CI
+        run: python3 -B .github/automation/mirror.py check
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Update GitLab main
+        if: inputs.destination == 'gitlab'
+        run: python3 -B .github/automation/mirror.py push
+        env:
+          DEPLOY_KEY: ${{ secrets.GITLAB_MIRROR_SSH_KEY }}
+      - name: Update Codeberg main
+        if: inputs.destination == 'codeberg'
+        run: python3 -B .github/automation/mirror.py push
+        env:
+          DEPLOY_KEY: ${{ secrets.CODEBERG_MIRROR_SSH_KEY }}
+      - name: Update SourceHut main
+        if: inputs.destination == 'sourcehut'
+        run: python3 -B .github/automation/mirror.py push
+        env:
+          DEPLOY_KEY: ${{ secrets.SOURCEHUT_MIRROR_SSH_KEY }}
