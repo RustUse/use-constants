@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-### use-constants 0.2.0-beta.1 and children 0.2.0
+- Release automation verifies recorded archives independently and runs
+  isolated crates.io consumers after publication.
+
+## [use-constants 0.2.0-beta.1 and children 0.2.0](https://github.com/RustUse/use-constants/releases/tag/v0.2.0-beta.1) — 2026-12-31 UTC
 
 - **Breaking** — Default features are empty. Enable `full` to restore all six
   short module paths or use the corresponding `*-constants` feature.

@@ -1,0 +1,39 @@
+# Exact targets for the workspace. An unchanged version is always read-only.
+[targets]
+use-astronomical-constants = "0.2.0"
+use-chemical-constants = "0.2.0"
+use-computing-constants = "0.2.0"
+use-constants = "0.2.0-beta.1"
+use-earth-constants = "0.2.0"
+use-math-constants = "0.2.0"
+use-physical-constants = "0.2.0"
+
+# Append the verified source commit and archive digest after publication.
+
+[published.use-astronomical-constants."0.2.0"]
+commit = "c378b7584102037216c070f018181989fddeded2"
+sha256 = "8f72da8790315a80a518fa1a0aa56d8cfe3d1914ea820562efc8671d9d99ac74"
+
+[published.use-chemical-constants."0.2.0"]
+commit = "c378b7584102037216c070f018181989fddeded2"
+sha256 = "7e95fa5f53484c8cdb855027cc3402117037e7b229fc1523a125ed91e6e2f0e9"
+
+[published.use-computing-constants."0.2.0"]
+commit = "c378b7584102037216c070f018181989fddeded2"
+sha256 = "c079531d81200fb4dc0146c5aca43551266c2b9e598ebb4d12eb6e6d967e3617"
+
+[published.use-constants."0.2.0-beta.1"]
+commit = "c378b7584102037216c070f018181989fddeded2"
+sha256 = "d81794191548386b7eca0b6acfc02c8c6bcb7d35f38f6cf1c64cad977cae5586"
+
+[published.use-earth-constants."0.2.0"]
+commit = "c378b7584102037216c070f018181989fddeded2"
+sha256 = "04ac7875f67d4494cb86eb247cf54f848586fe3af442faa535f9cbbda78ff29f"
+
+[published.use-math-constants."0.2.0"]
+commit = "c378b7584102037216c070f018181989fddeded2"
+sha256 = "e6cfa4a115a4dd523575659e8dd01726c51c8e325375646e0d17c1fcff5fa9bb"
+
+[published.use-physical-constants."0.2.0"]
+commit = "c378b7584102037216c070f018181989fddeded2"
+sha256 = "d9afa898b4663fcb3e813dba616dbd17825ef2f4381104d83a48074f98ea26f5"
