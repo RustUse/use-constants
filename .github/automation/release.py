@@ -96,12 +96,13 @@ def verified(name, sha):
     return True
 
 
-def plan(wave, sha):
+def plan(wave, sha, *, tagged=False):
     """Inspect every target before selecting work for the requested wave."""
     require(wave in (*WAVES, "verify", "finalize"), "Unknown wave")
     # An absent future version is expected. An existing version must already
     # match the approved source, even if it belongs to a later wave.
     missing = {name for name in VERSIONS if not verified(name, sha)}
+    require(not (tagged and missing), "Tag already exists with missing packages")
     if wave == "verify":
         return sorted(missing)
     for group, names in WAVES.items():
@@ -191,17 +192,16 @@ def main(args):
         finalize(sha)
         return
     matching_release(tag)
-    pending = plan(wave, sha)
-    require(not (tag and any(not verified(n, sha) for n in VERSIONS)),
-            "Tag already exists with missing packages")
+    pending = plan(wave, sha, tagged=tag is not None)
     if wave == "verify":
         print("Unpublished targets:", ", ".join(pending) or "none")
         return
     for name in pending:
         cargo("publish", "--dry-run", "--locked", "--all-features", "-p", name)
     for name in pending:
-        guard(sha)
+        current_tag = guard(sha)
         if not verified(name, sha):
+            require(current_tag is None, "Tag appeared before publication")
             cargo("publish", "--locked", "--all-features", "-p", name)
             wait_for_index(name, sha)
 

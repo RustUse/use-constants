@@ -1,5 +1,6 @@
 """Read-only checks and Cargo rehearsals. Run from the workspace root."""
 
+from itertools import combinations
 import json
 import subprocess
 import sys
@@ -41,7 +42,6 @@ def consumers(packages):
             if f"test {test} ... ok" not in lines:
                 raise ValueError(f"Missing passing facade test {test} for {feature}")
     # Six independent flags give 64 possible domain sets.
-    from itertools import combinations
     for count in range(len(features) + 1):
         for subset in combinations(sorted(features), count):
             args = ["--features", ",".join(subset)] if subset else []
@@ -51,6 +51,10 @@ def consumers(packages):
             cargo("run", "--locked", "-p", "use-constants", "--example", target["name"],
                   "--features", ",".join(target["required-features"]))
 
+    external(Path.cwd())
+
+
+def external(facade, patches=""):
     # Build isolated consumers so workspace feature unification cannot hide errors.
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -68,9 +72,21 @@ def consumers(packages):
                 '[package]\nname = "consumer"\nversion = "0.0.0"\nedition = "2024"\n'
                 '[dependencies.use-constants]\n'
                 f'features = {json.dumps(selected)}\n'
-                f'path = {json.dumps(str(Path.cwd()))}\n', encoding="utf-8")
+                f'path = {json.dumps(str(facade))}\n{patches}', encoding="utf-8")
             (root / "src/main.rs").write_text("fn main() { " + body + " }\n", encoding="utf-8")
-            cargo("run", "--offline", "--manifest-path", str(root / "Cargo.toml"))
+            manifest = str(root / "Cargo.toml")
+            cargo("run", "--offline", "--manifest-path", manifest)
+            graph = json.loads(subprocess.check_output([
+                "cargo", "metadata", "--locked", "--offline", "--format-version", "1",
+                "--manifest-path", manifest,
+            ]))
+            enabled = {p["name"] for p in graph["packages"]} - {"consumer", "use-constants"}
+            expected = {"use-" + f for f in selected}
+            if selected == ["full"]:
+                expected = {p.name for p in Path("crates").glob("use-*") if p.is_dir()}
+            if enabled != expected:
+                raise ValueError(f"Expected {expected} for {selected}, resolved {enabled}")
+            print(f"Consumer {selected} verified with {len(enabled)} children")
 
 
 def archives(data):
@@ -78,9 +94,12 @@ def archives(data):
         if not Path(f"{doc}.md").read_text(encoding="utf-8").strip():
             raise ValueError(f"Empty {doc}.md")
     cargo("package", "--workspace", "--locked", "--all-features")
+    unpacked = {}
     for pkg in data["packages"]:
         prefix = f'{pkg["name"]}-{pkg["version"]}'
         path = Path(data["target_directory"]) / "package" / (prefix + ".crate")
+        # Cargo unpacks and compiles these archives during package verification.
+        unpacked[pkg["name"]] = path.parent / prefix
         with tarfile.open(path) as archive:
             for name in ("LICENSE-MIT", "LICENSE-APACHE", "README.md", "src/lib.rs",
                          "Cargo.toml.orig"):
@@ -88,10 +107,21 @@ def archives(data):
                 if not content or (name.startswith("LICENSE") and content != Path(name).read_bytes()):
                     raise ValueError(f"{prefix} has invalid {name}")
             if pkg["name"] == "use-constants":
-                for name in ("src/prelude.rs", "CHANGELOG.md", "tests/facade.rs"):
+                for name in ("src/prelude.rs", "CHANGELOG.md", "tests/facade.rs",
+                             "examples/light_time.rs", "examples/storage.rs", "LICENSE"):
                     archive.getmember(f"{prefix}/{name}")
                 if any(n.startswith(f"{prefix}/crates/") for n in archive.getnames()):
                     raise ValueError("Facade contains nested packages")
+            else:
+                archive.getmember(f"{prefix}/tests/reference.rs")
+
+    # Resolve the normalized manifests together before registry publication.
+    facade = unpacked.pop("use-constants")
+    patches = "[patch.crates-io]\n" + "".join(
+        f"{name} = {{ path = {json.dumps(str(directory))} }}\n"
+        for name, directory in sorted(unpacked.items())
+    )
+    external(facade, patches)
 
 
 if __name__ == "__main__":

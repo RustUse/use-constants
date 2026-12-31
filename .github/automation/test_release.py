@@ -49,6 +49,22 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 r.plan("finalize", SHA)
 
+    def test_tag_requires_all_seven_packages(self):
+        with patch.object(r, "verified", side_effect=lambda n, sha: n != r.FACADE):
+            for wave in ("verify", "independent", "facade"):
+                with self.assertRaisesRegex(ValueError, "Tag already exists"):
+                    r.plan(wave, SHA, tagged=True)
+
+    def test_tag_appearing_during_dry_run_prevents_upload(self):
+        with (patch.object(r, "guard", side_effect=[None, SHA]),
+              patch.object(r, "cargo") as cargo,
+              patch.object(r, "output", return_value="[]"),
+              patch.object(r, "verified", side_effect=lambda n, sha: n != r.FACADE)):
+            with self.assertRaisesRegex(ValueError, "Tag appeared"):
+                r.main(["facade", SHA])
+            cargo.assert_called_once_with("publish", "--dry-run", "--locked",
+                                          "--all-features", "-p", r.FACADE)
+
     def test_immutable_archive_identity(self):
         name = "use-math-constants"
         data = io.BytesIO()
