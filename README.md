@@ -34,15 +34,18 @@ assert!((seconds - 499.004_784).abs() < 1.0e-6);
 
 ## Features
 
-Default features are empty. `full` enables all 57 constants. Each feature
+Default features are empty. `full` enables all 61 constants in this workspace. Each feature
 exposes a short module at the crate root. `use_constants::prelude` re-exports
 the enabled modules and constants for explicit imports.
+
+The published `0.2.0-beta.1` facade shipped with 57 constants. This workspace
+adds `PETABYTE`, `EXABYTE`, `PEBIBYTE` and `EXBIBYTE` under `computing-constants`.
 
 | Feature | Module | Standalone crate | Constants |
 | --- | --- | --- | ---: |
 | `astronomical-constants` | `astronomical` | [`use-astronomical-constants`](https://docs.rs/use-astronomical-constants) | 4 |
 | `chemical-constants` | `chemical` | [`use-chemical-constants`](https://docs.rs/use-chemical-constants) | 5 |
-| `computing-constants` | `computing` | [`use-computing-constants`](https://docs.rs/use-computing-constants) | 11 |
+| `computing-constants` | `computing` | [`use-computing-constants`](https://docs.rs/use-computing-constants) | 15 |
 | `earth-constants` | `earth` | [`use-earth-constants`](https://docs.rs/use-earth-constants) | 9 |
 | `math-constants` | `math` | [`use-math-constants`](https://docs.rs/use-math-constants) | 17 |
 | `physical-constants` | `physical` | [`use-physical-constants`](https://docs.rs/use-physical-constants) | 11 |

@@ -14,8 +14,8 @@ pub use crate::chemical::{
 #[cfg(feature = "computing-constants")]
 #[cfg_attr(docsrs, doc(cfg(feature = "computing-constants")))]
 pub use crate::computing::{
-    self, BITS_PER_BYTE, BYTE_VALUES, GIBIBYTE, GIGABYTE, KIBIBYTE, KILOBYTE, MEBIBYTE, MEGABYTE,
-    NIBBLE_BITS, TEBIBYTE, TERABYTE,
+    self, BITS_PER_BYTE, BYTE_VALUES, EXABYTE, EXBIBYTE, GIBIBYTE, GIGABYTE, KIBIBYTE, KILOBYTE,
+    MEBIBYTE, MEGABYTE, NIBBLE_BITS, PEBIBYTE, PETABYTE, TEBIBYTE, TERABYTE,
 };
 
 #[cfg(feature = "earth-constants")]

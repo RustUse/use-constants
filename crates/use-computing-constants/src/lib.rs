@@ -23,6 +23,12 @@ pub const GIBIBYTE: u64 = 1024 * MEBIBYTE;
 /// Binary storage constant for one tebibyte, in bytes.
 pub const TEBIBYTE: u64 = 1024 * GIBIBYTE;
 
+/// One pebibyte (PiB) in bytes, exactly 2^50.
+pub const PEBIBYTE: u64 = 1024 * TEBIBYTE;
+
+/// One exbibyte (EiB) in bytes, exactly 2^60.
+pub const EXBIBYTE: u64 = 1024 * PEBIBYTE;
+
 /// Decimal storage constant for one kilobyte, in bytes.
 pub const KILOBYTE: u64 = 1000;
 
@@ -34,3 +40,9 @@ pub const GIGABYTE: u64 = 1000 * MEGABYTE;
 
 /// Decimal storage constant for one terabyte, in bytes.
 pub const TERABYTE: u64 = 1000 * GIGABYTE;
+
+/// One petabyte (PB) in bytes, exactly 10^15.
+pub const PETABYTE: u64 = 1000 * TERABYTE;
+
+/// One exabyte (EB) in bytes, exactly 10^18.
+pub const EXABYTE: u64 = 1000 * PETABYTE;
