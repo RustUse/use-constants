@@ -7,7 +7,7 @@ Use this dependency-free `no_std` crate directly for this domain, or enable
 
 ```toml
 [dependencies]
-use-computing-constants = "0.2.0"
+use-computing-constants = "0.2.1"
 ```
 
 ```rust
@@ -19,7 +19,8 @@ assert_eq!(whole_gigabytes, 1099);
 
 ## Larger storage units
 
-The workspace extends the units in `0.2.0` with four more exact byte counts.
+Version `0.2.1` adds four exact byte counts. The example above also works
+with `0.2.0` if you only need units through terabytes and tebibytes.
 
 | Decimal unit | Bytes | Binary unit | Bytes |
 | --- | ---: | --- | ---: |

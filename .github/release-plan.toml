@@ -2,8 +2,8 @@
 [targets]
 use-astronomical-constants = "0.2.0"
 use-chemical-constants = "0.2.0"
-use-computing-constants = "0.2.0"
-use-constants = "0.2.0-beta.1"
+use-computing-constants = "0.2.1"
+use-constants = "0.2.0-beta.2"
 use-earth-constants = "0.2.0"
 use-math-constants = "0.2.0"
 use-physical-constants = "0.2.0"

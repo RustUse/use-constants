@@ -56,14 +56,21 @@ def consumers(packages):
                           for name, pkg in packages.items() if name != "use-constants"})
 
 
+STORAGE_CHECKS = """
+    use use_constants::computing as units;
+    let sizes: [u64; 4] = [PETABYTE, EXABYTE, PEBIBYTE, EXBIBYTE];
+    assert_eq!(sizes, [10_u64.pow(15), 10_u64.pow(18), 1 << 50, 1 << 60]);
+    assert_eq!(sizes, [units::PETABYTE, units::EXABYTE, units::PEBIBYTE, units::EXBIBYTE]);
+"""
+
 CONSUMERS = [
     ([], "let _ = core::mem::size_of::<u64>();"),
     (["math-constants", "computing-constants"],
-     "use use_constants::prelude::{PI, TEBIBYTE}; "
-     "assert!(PI > 3.0); assert_eq!(TEBIBYTE, 1_u64 << 40);"),
+     "use use_constants::prelude::{PI, TEBIBYTE, PETABYTE, EXABYTE, PEBIBYTE, EXBIBYTE}; "
+     "assert!(PI > 3.0); assert_eq!(TEBIBYTE, 1_u64 << 40);" + STORAGE_CHECKS),
     (["full"], "use use_constants::prelude::*; "
      "assert!(PARSEC > EARTH_RADIUS_MEAN); assert!(GAS_CONSTANT > PI); "
-     "assert_eq!(KIBIBYTE, 1024); assert!(SPEED_OF_LIGHT > 0.0);"),
+     "assert_eq!(KIBIBYTE, 1024); assert!(SPEED_OF_LIGHT > 0.0);" + STORAGE_CHECKS),
 ]
 
 

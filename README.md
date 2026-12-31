@@ -15,11 +15,13 @@ The caller supplies unit conversions, measurement types and algorithms.
 
 ## Quick start
 
-For the beta, enable only the two domains needed to calculate light travel time.
+Enable only the two domains needed to calculate light travel time. This
+example targets `0.2.0-beta.2` and also works with `=0.2.0-beta.1`. See
+[crates.io](https://crates.io/crates/use-constants/versions) for published versions.
 
 ```toml
 [dependencies]
-use-constants = { version = "=0.2.0-beta.1", features = ["astronomical-constants", "physical-constants"] }
+use-constants = { version = "=0.2.0-beta.2", features = ["astronomical-constants", "physical-constants"] }
 ```
 
 ```rust
@@ -34,12 +36,13 @@ assert!((seconds - 499.004_784).abs() < 1.0e-6);
 
 ## Features
 
-Default features are empty. `full` enables all 61 constants in this workspace. Each feature
-exposes a short module at the crate root. `use_constants::prelude` re-exports
-the enabled modules and constants for explicit imports.
+Default features are empty. In `0.2.0-beta.2`, `full` enables all 61 constants.
+Each feature exposes a short module at the crate root. `use_constants::prelude`
+re-exports the enabled modules and constants for explicit imports.
 
-The published `0.2.0-beta.1` facade shipped with 57 constants. This workspace
-adds `PETABYTE`, `EXABYTE`, `PEBIBYTE` and `EXBIBYTE` under `computing-constants`.
+The `0.2.0-beta.1` facade shipped with 57 constants. Version `0.2.0-beta.2`
+adds `PETABYTE`, `EXABYTE`, `PEBIBYTE` and `EXBIBYTE` to the prelude
+when `computing-constants` or `full` is enabled.
 
 | Feature | Module | Standalone crate | Constants |
 | --- | --- | --- | ---: |

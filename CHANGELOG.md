@@ -1,11 +1,14 @@
 # Changelog
 
-## Unreleased
+## use-constants 0.2.0-beta.2 and use-computing-constants 0.2.1 — Unreleased
 
 - Add `PETABYTE`, `EXABYTE`, `PEBIBYTE` and `EXBIBYTE` as exact `u64` byte
   counts in `use-computing-constants` and the facade's computing module and prelude.
+- Raise the minimum version of the optional computing dependency to `0.2.1`.
+  The other five child crates remain at `0.2.0`. Default features remain empty.
 - Release automation verifies recorded archives independently and runs
-  isolated crates.io consumers after publication.
+  isolated crates.io consumers after publication. Both selective and full
+  consumers check all four new values.
 
 ## [use-constants 0.2.0-beta.1 and children 0.2.0](https://github.com/RustUse/use-constants/releases/tag/v0.2.0-beta.1) — 2026-12-31 UTC
 
