@@ -87,3 +87,11 @@ rustdoc-args = ["--cfg", "docsrs"]
 
 [lints]
 workspace = true
+
+[[example]]
+name = "light_time"
+required-features = ["astronomical-constants", "physical-constants"]
+
+[[example]]
+name = "storage"
+required-features = ["computing-constants"]

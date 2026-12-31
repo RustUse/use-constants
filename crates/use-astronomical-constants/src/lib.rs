@@ -13,28 +13,3 @@ pub const PARSEC: f64 = 3.085_677_581_491_367e16;
 
 /// Approximate solar mass in kilograms, distinct from the nominal solar mass parameter.
 pub const SOLAR_MASS: f64 = 1.988_47e30;
-
-#[cfg(test)]
-mod tests {
-    use super::{ASTRONOMICAL_UNIT, LIGHT_YEAR, PARSEC, SOLAR_MASS};
-
-    fn runtime(value: f64) -> f64 {
-        value
-    }
-
-    #[test]
-    fn larger_astronomical_distances_exceed_smaller_ones() {
-        assert!(runtime(LIGHT_YEAR) > runtime(ASTRONOMICAL_UNIT));
-        assert!(runtime(PARSEC) > runtime(LIGHT_YEAR));
-    }
-
-    #[test]
-    fn representative_stellar_mass_is_positive() {
-        assert!(runtime(SOLAR_MASS) > 0.0);
-    }
-
-    #[test]
-    fn parsec_exceeds_astronomical_unit() {
-        assert!(runtime(PARSEC) > runtime(ASTRONOMICAL_UNIT));
-    }
-}

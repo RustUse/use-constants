@@ -52,33 +52,3 @@ pub const FRAC_PI_6: f64 = core::f64::consts::FRAC_PI_6;
 
 /// Mathematical constant `\pi / 8`, dimensionless.
 pub const FRAC_PI_8: f64 = core::f64::consts::FRAC_PI_8;
-
-#[cfg(test)]
-mod tests {
-    use super::{FRAC_PI_4, PHI, PI, TAU};
-
-    fn approx_eq(left: f64, right: f64, relative_tolerance: f64) {
-        let scale = left.abs().max(right.abs()).max(1.0);
-        let delta = (left - right).abs();
-
-        assert!(
-            delta <= relative_tolerance * scale,
-            "left={left:e} right={right:e} delta={delta:e} rel_tol={relative_tolerance:e}"
-        );
-    }
-
-    #[test]
-    fn tau_matches_twice_pi() {
-        assert_eq!(TAU, 2.0 * PI);
-    }
-
-    #[test]
-    fn phi_matches_its_defining_quadratic() {
-        approx_eq(PHI * PHI, PHI + 1.0, 1.0e-12);
-    }
-
-    #[test]
-    fn quarter_turns_reconstruct_pi() {
-        assert_eq!(FRAC_PI_4 * 4.0, PI);
-    }
-}

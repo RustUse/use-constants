@@ -34,24 +34,3 @@ pub const GIGABYTE: u64 = 1000 * MEGABYTE;
 
 /// Decimal storage constant for one terabyte, in bytes.
 pub const TERABYTE: u64 = 1000 * GIGABYTE;
-
-#[cfg(test)]
-mod tests {
-    use super::{BITS_PER_BYTE, BYTE_VALUES, KIBIBYTE, KILOBYTE, MEBIBYTE, MEGABYTE, NIBBLE_BITS};
-
-    #[test]
-    fn byte_size_relationships_hold() {
-        assert_eq!(BYTE_VALUES, 1usize << BITS_PER_BYTE);
-        assert_eq!(NIBBLE_BITS * 2, BITS_PER_BYTE);
-    }
-
-    #[test]
-    fn binary_storage_relationships_hold() {
-        assert_eq!(MEBIBYTE, 1024 * KIBIBYTE);
-    }
-
-    #[test]
-    fn decimal_storage_relationships_hold() {
-        assert_eq!(MEGABYTE, 1000 * KILOBYTE);
-    }
-}

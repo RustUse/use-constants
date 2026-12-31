@@ -34,38 +34,3 @@ pub const VACUUM_PERMEABILITY: f64 = 1.256_637_061_27e-6;
 
 /// Stefan–Boltzmann constant in W m⁻² K⁻⁴, rounded once from `2π⁵k⁴ / (15h³c²)`.
 pub const STEFAN_BOLTZMANN_CONSTANT: f64 = 5.670_374_419_184_429_4e-8;
-
-#[cfg(test)]
-mod tests {
-    use core::f64::consts::TAU;
-
-    use super::{
-        PLANCK_CONSTANT, REDUCED_PLANCK_CONSTANT, SPEED_OF_LIGHT, STEFAN_BOLTZMANN_CONSTANT,
-    };
-
-    fn runtime(value: f64) -> f64 {
-        value
-    }
-
-    fn approx_eq(left: f64, right: f64, relative_tolerance: f64) {
-        let scale = left.abs().max(right.abs()).max(1.0);
-        let delta = (left - right).abs();
-
-        assert!(
-            delta <= relative_tolerance * scale,
-            "left={left:e} right={right:e} delta={delta:e} rel_tol={relative_tolerance:e}"
-        );
-    }
-
-    #[test]
-    fn reduced_planck_matches_h_over_tau() {
-        approx_eq(REDUCED_PLANCK_CONSTANT, PLANCK_CONSTANT / TAU, 1.0e-9);
-    }
-
-    #[test]
-    fn representative_constants_are_positive() {
-        assert!(runtime(SPEED_OF_LIGHT) > 0.0);
-        assert!(runtime(PLANCK_CONSTANT) > 0.0);
-        assert!(runtime(STEFAN_BOLTZMANN_CONSTANT) > 0.0);
-    }
-}

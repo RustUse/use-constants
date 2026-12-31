@@ -2,9 +2,7 @@
 
 #[cfg(feature = "astronomical-constants")]
 #[cfg_attr(docsrs, doc(cfg(feature = "astronomical-constants")))]
-pub use crate::astronomical::{
-    self, ASTRONOMICAL_UNIT, LIGHT_YEAR, PARSEC, SOLAR_MASS,
-};
+pub use crate::astronomical::{self, ASTRONOMICAL_UNIT, LIGHT_YEAR, PARSEC, SOLAR_MASS};
 
 #[cfg(feature = "chemical-constants")]
 #[cfg_attr(docsrs, doc(cfg(feature = "chemical-constants")))]
