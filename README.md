@@ -15,9 +15,9 @@ The caller supplies unit conversions, measurement types and algorithms.
 
 ## Quick start
 
-Enable only the two domains needed to calculate light travel time. The example
-targets `0.2.0-beta.2`. It also works with `=0.2.0-beta.1` while the new beta
-awaits publication.
+Enable only the two domains needed to calculate light travel time. This
+example targets `0.2.0-beta.2` and also works with `=0.2.0-beta.1`. See
+[crates.io](https://crates.io/crates/use-constants/versions) for published versions.
 
 ```toml
 [dependencies]
