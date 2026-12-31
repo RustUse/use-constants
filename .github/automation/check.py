@@ -1,0 +1,110 @@
+"""Read-only checks and Cargo rehearsals. Run from the workspace root."""
+
+import json
+import subprocess
+import sys
+import tarfile
+import tempfile
+from pathlib import Path
+
+
+def cargo(*args):
+    subprocess.run(["cargo", *args], check=True)
+
+
+def metadata():
+    return json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--no-deps", "--format-version", "1", "--locked"]
+    ))
+
+
+def consumers(packages):
+    facade = packages["use-constants"]
+    for name in sorted(packages.keys() - {"use-constants"}):
+        cargo("test", "--locked", "-p", name)
+    features = facade["features"].keys() - {"default", "full"}
+    cargo("test", "--locked", "-p", "use-constants")
+    for feature in sorted(features | {"full"}):
+        # A prerequisite test can pass even when the requested feature's own
+        # test is missing. Require the named consumer test for each export.
+        result = subprocess.run([
+            "cargo", "test", "--locked", "-p", "use-constants", "--no-default-features",
+            "--features", feature, "--test", "facade", "--", "--format", "pretty",
+            "--color", "never",
+        ], stdout=subprocess.PIPE, text=True, check=False)
+        print(result.stdout, flush=True)
+        result.check_returncode()
+        lines = result.stdout.splitlines()
+        expected = features if feature == "full" else {feature}
+        for name in sorted(expected):
+            test = "feature_" + name.replace("-", "_")
+            if f"test {test} ... ok" not in lines:
+                raise ValueError(f"Missing passing facade test {test} for {feature}")
+    # Six independent flags give 64 possible domain sets.
+    from itertools import combinations
+    for count in range(len(features) + 1):
+        for subset in combinations(sorted(features), count):
+            args = ["--features", ",".join(subset)] if subset else []
+            cargo("check", "--locked", "-p", "use-constants", "--no-default-features", *args)
+    for target in facade["targets"]:
+        if "example" in target["kind"]:
+            cargo("run", "--locked", "-p", "use-constants", "--example", target["name"],
+                  "--features", ",".join(target["required-features"]))
+
+    # Build isolated consumers so workspace feature unification cannot hide errors.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src").mkdir()
+        for selected, body in [
+            ([], "let _ = core::mem::size_of::<u64>();"),
+            (["math-constants", "computing-constants"],
+             "use use_constants::prelude::{PI, TEBIBYTE}; "
+             "assert!(PI > 3.0); assert_eq!(TEBIBYTE, 1_u64 << 40);"),
+            (["full"], "use use_constants::prelude::*; "
+             "assert!(PARSEC > EARTH_RADIUS_MEAN); assert!(GAS_CONSTANT > PI); "
+             "assert_eq!(KIBIBYTE, 1024); assert!(SPEED_OF_LIGHT > 0.0);"),
+        ]:
+            (root / "Cargo.toml").write_text(
+                '[package]\nname = "consumer"\nversion = "0.0.0"\nedition = "2024"\n'
+                '[dependencies.use-constants]\n'
+                f'features = {json.dumps(selected)}\n'
+                f'path = {json.dumps(str(Path.cwd()))}\n', encoding="utf-8")
+            (root / "src/main.rs").write_text("fn main() { " + body + " }\n", encoding="utf-8")
+            cargo("run", "--offline", "--manifest-path", str(root / "Cargo.toml"))
+
+
+def archives(data):
+    for doc in ("CONTRIBUTING", "GOVERNANCE", "MAINTAINERS", "RELEASE", "RELEASING"):
+        if not Path(f"{doc}.md").read_text(encoding="utf-8").strip():
+            raise ValueError(f"Empty {doc}.md")
+    cargo("package", "--workspace", "--locked", "--all-features")
+    for pkg in data["packages"]:
+        prefix = f'{pkg["name"]}-{pkg["version"]}'
+        path = Path(data["target_directory"]) / "package" / (prefix + ".crate")
+        with tarfile.open(path) as archive:
+            for name in ("LICENSE-MIT", "LICENSE-APACHE", "README.md", "src/lib.rs",
+                         "Cargo.toml.orig"):
+                content = archive.extractfile(f"{prefix}/{name}").read()
+                if not content or (name.startswith("LICENSE") and content != Path(name).read_bytes()):
+                    raise ValueError(f"{prefix} has invalid {name}")
+            if pkg["name"] == "use-constants":
+                for name in ("src/prelude.rs", "CHANGELOG.md", "tests/facade.rs"):
+                    archive.getmember(f"{prefix}/{name}")
+                if any(n.startswith(f"{prefix}/crates/") for n in archive.getnames()):
+                    raise ValueError("Facade contains nested packages")
+
+
+if __name__ == "__main__":
+    data = metadata()
+    packages = {p["name"]: p for p in data["packages"]}
+    match sys.argv[1:]:
+        case ["consumers"]:
+            consumers(packages)
+        case ["packages"]:
+            archives(data)
+        case ["independent"]:
+            for name, package in packages.items():
+                if not package["dependencies"]:
+                    cargo("publish", "--dry-run", "--locked", "-p", name)
+        case _:
+            raise SystemExit("Expected consumers, packages or independent")

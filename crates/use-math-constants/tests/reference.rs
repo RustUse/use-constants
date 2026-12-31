@@ -22,7 +22,7 @@ fn turns_and_reciprocals() {
 #[test]
 fn algebraic_identities() {
     close(PHI * PHI, PHI + 1.0);
-    close(PHI, (1.0 + 5.0_f64.sqrt()) / 2.0);
+    close(PHI, f64::midpoint(1.0, 5.0_f64.sqrt()));
     close(SQRT_2 * SQRT_2, 2.0);
     close(SQRT_3 * SQRT_3, 3.0);
 }
