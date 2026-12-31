@@ -51,10 +51,11 @@ def consumers(packages):
             cargo("run", "--locked", "-p", "use-constants", "--example", target["name"],
                   "--features", ",".join(target["required-features"]))
 
-    external(Path.cwd())
+    external(Path.cwd(), {name: Path(pkg["manifest_path"]).parent
+                          for name, pkg in packages.items() if name != "use-constants"})
 
 
-def external(facade, patches=""):
+def external(facade, children, *, packaged=False):
     # Build isolated consumers so workspace feature unification cannot hide errors.
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
@@ -68,6 +69,13 @@ def external(facade, patches=""):
              "assert!(PARSEC > EARTH_RADIUS_MEAN); assert!(GAS_CONSTANT > PI); "
              "assert_eq!(KIBIBYTE, 1024); assert!(SPEED_OF_LIGHT > 0.0);"),
         ]:
+            expected = set(children) if selected == ["full"] else {"use-" + f for f in selected}
+            patches = ""
+            if packaged and expected:
+                patches = "[patch.crates-io]\n" + "".join(
+                    f"{name} = {{ path = {json.dumps(str(children[name]))} }}\n"
+                    for name in sorted(expected)
+                )
             (root / "Cargo.toml").write_text(
                 '[package]\nname = "consumer"\nversion = "0.0.0"\nedition = "2024"\n'
                 '[dependencies.use-constants]\n'
@@ -80,13 +88,13 @@ def external(facade, patches=""):
                 "cargo", "metadata", "--locked", "--offline", "--format-version", "1",
                 "--manifest-path", manifest,
             ]))
-            enabled = {p["name"] for p in graph["packages"]} - {"consumer", "use-constants"}
-            expected = {"use-" + f for f in selected}
-            if selected == ["full"]:
-                expected = {p.name for p in Path("crates").glob("use-*") if p.is_dir()}
-            if enabled != expected:
-                raise ValueError(f"Expected {expected} for {selected}, resolved {enabled}")
-            print(f"Consumer {selected} verified with {len(enabled)} children")
+            resolved = {p["name"]: Path(p["manifest_path"]).parent.resolve()
+                        for p in graph["packages"] if p["name"] != "consumer"}
+            required = {"use-constants": facade.resolve(),
+                        **{name: children[name].resolve() for name in expected}}
+            if resolved != required or len(graph["packages"]) != 1 + len(required):
+                raise ValueError(f"Expected {required} for {selected}, resolved {resolved}")
+            print(f"Consumer {selected} verified with {len(expected)} children")
 
 
 def archives(data):
@@ -117,11 +125,7 @@ def archives(data):
 
     # Resolve the normalized manifests together before registry publication.
     facade = unpacked.pop("use-constants")
-    patches = "[patch.crates-io]\n" + "".join(
-        f"{name} = {{ path = {json.dumps(str(directory))} }}\n"
-        for name, directory in sorted(unpacked.items())
-    )
-    external(facade, patches)
+    external(facade, unpacked, packaged=True)
 
 
 if __name__ == "__main__":
