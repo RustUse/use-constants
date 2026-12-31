@@ -3,7 +3,7 @@
 [![crates.io](https://img.shields.io/crates/v/use-constants.svg)](https://crates.io/crates/use-constants)
 [![docs.rs](https://docs.rs/use-constants/badge.svg)](https://docs.rs/use-constants)
 [![CI](https://github.com/RustUse/use-constants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/RustUse/use-constants/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/codeql.yml)
+[![Repository Security](https://github.com/RustUse/use-constants/actions/workflows/pr-security.yml/badge.svg?branch=main&event=push)](https://github.com/RustUse/use-constants/actions/workflows/pr-security.yml)
 [![Trivy](https://github.com/RustUse/use-constants/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/trivy.yml)
 [![MSRV](https://img.shields.io/badge/MSRV-1.95.0-blue.svg)](https://www.rust-lang.org)
 [![License](https://img.shields.io/crates/l/use-constants.svg)](https://github.com/RustUse/use-constants#license)
