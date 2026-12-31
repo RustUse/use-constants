@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import tomllib
 from pathlib import Path
 
 
@@ -55,21 +56,59 @@ def consumers(packages):
                           for name, pkg in packages.items() if name != "use-constants"})
 
 
+CONSUMERS = [
+    ([], "let _ = core::mem::size_of::<u64>();"),
+    (["math-constants", "computing-constants"],
+     "use use_constants::prelude::{PI, TEBIBYTE}; "
+     "assert!(PI > 3.0); assert_eq!(TEBIBYTE, 1_u64 << 40);"),
+    (["full"], "use use_constants::prelude::*; "
+     "assert!(PARSEC > EARTH_RADIUS_MEAN); assert!(GAS_CONSTANT > PI); "
+     "assert_eq!(KIBIBYTE, 1024); assert!(SPEED_OF_LIGHT > 0.0);"),
+]
+
+
+def selected_children(selected, children):
+    return set(children) if selected == ["full"] else {"use-" + f for f in selected}
+
+
+def check_registry_lock(packages, expected, versions, digests):
+    registry = "registry+https://github.com/rust-lang/crates.io-index"
+    locked = [(p["name"], p["version"], p.get("source"), p.get("checksum"))
+              for p in packages if p["name"] != "consumer"]
+    required = {(name, versions[name], registry, digests[name]) for name in expected}
+    if len(packages) != len(required) + 1 or len(locked) != len(required) or set(locked) != required:
+        raise ValueError(f"Unexpected crates.io graph or checksum for {sorted(expected)}")
+
+
+def published_consumers(versions, digests):
+    """Resolve each consumer from scratch and check its lockfile before executing."""
+    facade = "use-constants"
+    for selected, body in CONSUMERS:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "src").mkdir()
+            (root / "Cargo.toml").write_text(
+                '[package]\nname = "consumer"\nversion = "0.0.0"\nedition = "2024"\n'
+                '[workspace]\n[dependencies.use-constants]\n'
+                f'version = "={versions[facade]}"\nfeatures = {json.dumps(selected)}\n',
+                encoding="utf-8")
+            (root / "src/main.rs").write_text("fn main() { " + body + " }\n", encoding="utf-8")
+            subprocess.run(["cargo", "generate-lockfile"], cwd=root, check=True)
+            children = selected_children(selected, versions.keys() - {facade})
+            lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))
+            check_registry_lock(lock["package"], children | {facade}, versions, digests)
+            subprocess.run(["cargo", "fetch", "--locked"], cwd=root, check=True)
+            subprocess.run(["cargo", "run", "--frozen"], cwd=root, check=True)
+            print(f"Registry consumer {selected} verified with {len(children)} children")
+
+
 def external(facade, children, *, packaged=False):
     # Build isolated consumers so workspace feature unification cannot hide errors.
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "src").mkdir()
-        for selected, body in [
-            ([], "let _ = core::mem::size_of::<u64>();"),
-            (["math-constants", "computing-constants"],
-             "use use_constants::prelude::{PI, TEBIBYTE}; "
-             "assert!(PI > 3.0); assert_eq!(TEBIBYTE, 1_u64 << 40);"),
-            (["full"], "use use_constants::prelude::*; "
-             "assert!(PARSEC > EARTH_RADIUS_MEAN); assert!(GAS_CONSTANT > PI); "
-             "assert_eq!(KIBIBYTE, 1024); assert!(SPEED_OF_LIGHT > 0.0);"),
-        ]:
-            expected = set(children) if selected == ["full"] else {"use-" + f for f in selected}
+        for selected, body in CONSUMERS:
+            expected = selected_children(selected, children)
             patches = ""
             if packaged and expected:
                 patches = "[patch.crates-io]\n" + "".join(
