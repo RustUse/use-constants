@@ -1,6 +1,6 @@
 # Changelog
 
-## use-constants 0.2.0-beta.2 and use-computing-constants 0.2.1 — Unreleased
+## [use-constants 0.2.0-beta.2 and use-computing-constants 0.2.1](https://github.com/RustUse/use-constants/releases/tag/v0.2.0-beta.2) — 2026-12-31 UTC
 
 - Add `PETABYTE`, `EXABYTE`, `PEBIBYTE` and `EXBIBYTE` as exact `u64` byte
   counts in `use-computing-constants` and the facade's computing module and prelude.

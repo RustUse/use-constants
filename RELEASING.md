@@ -22,8 +22,13 @@ Automatic version bumps are disabled.
 
 Run the [contributor checks](CONTRIBUTING.md) and review Release Plan CI.
 PRs can append verified publication records. They cannot change or remove
-prior records. To test a fully published plan without a workflow dispatch,
-run `python3 -B .github/automation/release.py consumers` from the repository
+prior records.
+
+## Verify a completed release
+
+All seven beta.2 targets have publication records. To verify the archives
+and run isolated registry consumers without a workflow dispatch, run
+`python3 -B .github/automation/release.py consumers` from the repository
 root. This requires network access and no publishing credentials.
 
 ## Trusted Publishing
@@ -35,11 +40,12 @@ run or change workflows and check branch and tag protections. There is no
 deployment reviewer prompt. Only the publish job has OIDC write access.
 Only finalization has permission to create a tag or GitHub prerelease.
 
-## Operator sequence
+## Operator sequence for future releases
 
 Obtain explicit maintainer authorization for each dispatch. Use the same
 reviewed full main SHA throughout. The [Coordinated Release workflow](.github/workflows/release.yml)
-is manual only. Skip waves with no new targets.
+is manual only. Skip waves with no new targets. For a fully
+recorded plan, preflight rejects both publication waves and finalization.
 
 1. Choose `verify`. Review CI, Windows GNU, Publish Readiness, SBOM and the
    security checks. Verify inspects all seven targets and runs registry
