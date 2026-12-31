@@ -37,3 +37,11 @@ sha256 = "e6cfa4a115a4dd523575659e8dd01726c51c8e325375646e0d17c1fcff5fa9bb"
 [published.use-physical-constants."0.2.0"]
 commit = "c378b7584102037216c070f018181989fddeded2"
 sha256 = "d9afa898b4663fcb3e813dba616dbd17825ef2f4381104d83a48074f98ea26f5"
+
+[published.use-computing-constants."0.2.1"]
+commit = "b54bcfd4ba2388d7a4ae0733d37c40dad863d0d9"
+sha256 = "e708a02db39dcc6171ef0d64dd2e182f48dc50d3320e1f2ca0634a31999cd9d4"
+
+[published.use-constants."0.2.0-beta.2"]
+commit = "b54bcfd4ba2388d7a4ae0733d37c40dad863d0d9"
+sha256 = "757274663e75e2d92f95f3b0373ccaedf3da3a9b13de17b753981779a3893994"

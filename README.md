@@ -1,7 +1,7 @@
 # use-constants
 
 [![crates.io](https://img.shields.io/crates/v/use-constants.svg)](https://crates.io/crates/use-constants)
-[![docs.rs](https://docs.rs/use-constants/badge.svg)](https://docs.rs/use-constants)
+[![docs.rs](https://docs.rs/use-constants/badge.svg?version=0.2.0-beta.2)](https://docs.rs/use-constants/0.2.0-beta.2)
 [![CI](https://github.com/RustUse/use-constants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/ci.yml)
 [![Repository Security](https://github.com/RustUse/use-constants/actions/workflows/pr-security.yml/badge.svg?branch=main&event=push)](https://github.com/RustUse/use-constants/actions/workflows/pr-security.yml)
 [![Trivy](https://github.com/RustUse/use-constants/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/trivy.yml)
@@ -15,9 +15,9 @@ The caller supplies unit conversions, measurement types and algorithms.
 
 ## Quick start
 
-Enable only the two domains needed to calculate light travel time. This
-example targets `0.2.0-beta.2` and also works with `=0.2.0-beta.1`. See
-[crates.io](https://crates.io/crates/use-constants/versions) for published versions.
+Enable only the two domains needed to calculate light travel time.
+This example pins the [beta.2 prerelease](https://github.com/RustUse/use-constants/releases/tag/v0.2.0-beta.2)
+from [crates.io](https://crates.io/crates/use-constants/0.2.0-beta.2).
 
 ```toml
 [dependencies]
