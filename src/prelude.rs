@@ -28,8 +28,8 @@ pub use crate::earth::{
 #[cfg(feature = "math-constants")]
 #[cfg_attr(docsrs, doc(cfg(feature = "math-constants")))]
 pub use crate::math::{
-    self, E, FRAC_1_PI, FRAC_2_PI, FRAC_PI_2, FRAC_PI_3, FRAC_PI_4, FRAC_PI_6, FRAC_PI_8, LN_10,
-    LN_2, LOG10_E, LOG2_E, PHI, PI, SQRT_2, SQRT_3, TAU,
+    self, E, FRAC_1_PI, FRAC_2_PI, FRAC_PI_2, FRAC_PI_3, FRAC_PI_4, FRAC_PI_6, FRAC_PI_8, LN_2,
+    LN_10, LOG2_E, LOG10_E, PHI, PI, SQRT_2, SQRT_3, TAU,
 };
 
 #[cfg(feature = "physical-constants")]

@@ -21,5 +21,8 @@ fn mean_radius_and_mass_match_jpl_at_documented_precision() {
 #[test]
 fn standard_environment_in_si_units() {
     assert_eq!(STANDARD_GRAVITY.to_bits(), 9.806_65_f64.to_bits());
-    assert_eq!(SEA_LEVEL_STANDARD_PRESSURE.to_bits(), 101_325.0_f64.to_bits());
+    assert_eq!(
+        SEA_LEVEL_STANDARD_PRESSURE.to_bits(),
+        101_325.0_f64.to_bits()
+    );
 }

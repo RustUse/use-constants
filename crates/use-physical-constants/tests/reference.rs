@@ -27,8 +27,8 @@ fn radiation_law_from_si_definitions() {
 
 #[test]
 fn vacuum_relations_allow_for_published_rounding() {
-    let alpha = VACUUM_PERMEABILITY * SPEED_OF_LIGHT * ELEMENTARY_CHARGE.powi(2)
-        / (2.0 * PLANCK_CONSTANT);
+    let alpha =
+        VACUUM_PERMEABILITY * SPEED_OF_LIGHT * ELEMENTARY_CHARGE.powi(2) / (2.0 * PLANCK_CONSTANT);
     assert!(near(alpha, FINE_STRUCTURE_CONSTANT, 2.0e-11));
     let product = VACUUM_PERMITTIVITY * VACUUM_PERMEABILITY * SPEED_OF_LIGHT.powi(2);
     assert!(near(product, 1.0, 1.0e-11));
@@ -37,7 +37,11 @@ fn vacuum_relations_allow_for_published_rounding() {
 #[test]
 fn codata_2022_central_values_in_scaled_units() {
     assert!(near(GRAVITATIONAL_CONSTANT * 1.0e11, 6.674_30, 1.0e-15));
-    assert!(near(FINE_STRUCTURE_CONSTANT * 1.0e3, 7.297_352_564_3, 1.0e-15));
+    assert!(near(
+        FINE_STRUCTURE_CONSTANT * 1.0e3,
+        7.297_352_564_3,
+        1.0e-15
+    ));
     assert!(near(VACUUM_PERMITTIVITY * 1.0e12, 8.854_187_818_8, 1.0e-15));
     assert!(near(VACUUM_PERMEABILITY * 1.0e6, 1.256_637_061_27, 1.0e-15));
     assert!(near(AVOGADRO_CONSTANT * 1.0e-23, 6.022_140_76, 1.0e-15));

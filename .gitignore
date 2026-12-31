@@ -35,3 +35,4 @@ $RECYCLE.BIN/
 
 # --- Generated Reports ---
 sbom.cyclonedx*
+rustuse-report.md

@@ -1,7 +1,7 @@
 #[cfg(feature = "math-constants")]
 #[test]
 fn feature_math_constants() {
-    use use_constants::prelude::{math, PI};
+    use use_constants::prelude::{PI, math};
 
     let direct = use_constants::math::PI;
     let via_module = math::PI;
@@ -12,7 +12,7 @@ fn feature_math_constants() {
 #[cfg(feature = "earth-constants")]
 #[test]
 fn feature_earth_constants() {
-    use use_constants::prelude::{earth, WGS84_B};
+    use use_constants::prelude::{WGS84_B, earth};
 
     let direct = use_constants::earth::WGS84_B;
     let via_module = earth::WGS84_B;
@@ -23,7 +23,7 @@ fn feature_earth_constants() {
 #[cfg(feature = "astronomical-constants")]
 #[test]
 fn feature_astronomical_constants() {
-    use use_constants::prelude::{astronomical, PARSEC};
+    use use_constants::prelude::{PARSEC, astronomical};
 
     let direct = use_constants::astronomical::PARSEC;
     let via_module = astronomical::PARSEC;
@@ -34,7 +34,7 @@ fn feature_astronomical_constants() {
 #[cfg(feature = "chemical-constants")]
 #[test]
 fn feature_chemical_constants() {
-    use use_constants::prelude::{chemical, GAS_CONSTANT};
+    use use_constants::prelude::{GAS_CONSTANT, chemical};
 
     let direct = use_constants::chemical::GAS_CONSTANT;
     let via_module = chemical::GAS_CONSTANT;
@@ -45,7 +45,7 @@ fn feature_chemical_constants() {
 #[cfg(feature = "computing-constants")]
 #[test]
 fn feature_computing_constants() {
-    use use_constants::prelude::{computing, TEBIBYTE};
+    use use_constants::prelude::{TEBIBYTE, computing};
 
     let direct = use_constants::computing::TEBIBYTE;
     let via_module = computing::TEBIBYTE;
@@ -57,7 +57,7 @@ fn feature_computing_constants() {
 #[cfg(feature = "physical-constants")]
 #[test]
 fn feature_physical_constants() {
-    use use_constants::prelude::{physical, SPEED_OF_LIGHT};
+    use use_constants::prelude::{SPEED_OF_LIGHT, physical};
 
     let direct = use_constants::physical::SPEED_OF_LIGHT;
     let via_module = physical::SPEED_OF_LIGHT;
