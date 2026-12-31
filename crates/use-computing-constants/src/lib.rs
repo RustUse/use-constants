@@ -2,8 +2,6 @@
 #![forbid(unsafe_code)]
 #![doc = include_str!("../README.md")]
 
-//! Reusable computing constants expressed as plain integer values.
-
 /// Exact computing constant for the number of bits in one byte.
 pub const BITS_PER_BYTE: usize = 8;
 
@@ -14,28 +12,28 @@ pub const NIBBLE_BITS: usize = 4;
 pub const BYTE_VALUES: usize = 256;
 
 /// Binary storage constant for one kibibyte, in bytes.
-pub const KIBIBYTE: usize = 1024;
+pub const KIBIBYTE: u64 = 1024;
 
 /// Binary storage constant for one mebibyte, in bytes.
-pub const MEBIBYTE: usize = 1024 * KIBIBYTE;
+pub const MEBIBYTE: u64 = 1024 * KIBIBYTE;
 
 /// Binary storage constant for one gibibyte, in bytes.
-pub const GIBIBYTE: usize = 1024 * MEBIBYTE;
+pub const GIBIBYTE: u64 = 1024 * MEBIBYTE;
 
 /// Binary storage constant for one tebibyte, in bytes.
-pub const TEBIBYTE: usize = 1024 * GIBIBYTE;
+pub const TEBIBYTE: u64 = 1024 * GIBIBYTE;
 
 /// Decimal storage constant for one kilobyte, in bytes.
-pub const KILOBYTE: usize = 1000;
+pub const KILOBYTE: u64 = 1000;
 
 /// Decimal storage constant for one megabyte, in bytes.
-pub const MEGABYTE: usize = 1000 * KILOBYTE;
+pub const MEGABYTE: u64 = 1000 * KILOBYTE;
 
 /// Decimal storage constant for one gigabyte, in bytes.
-pub const GIGABYTE: usize = 1000 * MEGABYTE;
+pub const GIGABYTE: u64 = 1000 * MEGABYTE;
 
 /// Decimal storage constant for one terabyte, in bytes.
-pub const TERABYTE: usize = 1000 * GIGABYTE;
+pub const TERABYTE: u64 = 1000 * GIGABYTE;
 
 #[cfg(test)]
 mod tests {
