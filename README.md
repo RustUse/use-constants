@@ -1,96 +1,72 @@
 # use-constants
 
-`use-constants` is a top-level RustUse workspace for small, focused crates that publish reusable constants across mathematics, physics, chemistry, computing, astronomy, and closely related domains.
+[![crates.io](https://img.shields.io/crates/v/use-constants.svg)](https://crates.io/crates/use-constants)
+[![docs.rs](https://docs.rs/use-constants/badge.svg)](https://docs.rs/use-constants)
+[![CI](https://github.com/RustUse/use-constants/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/RustUse/use-constants/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/codeql.yml)
+[![Trivy](https://github.com/RustUse/use-constants/actions/workflows/trivy.yml/badge.svg?branch=main)](https://github.com/RustUse/use-constants/actions/workflows/trivy.yml)
+[![MSRV](https://img.shields.io/badge/MSRV-1.95.0-blue.svg)](https://www.rust-lang.org)
+[![License](https://img.shields.io/crates/l/use-constants.svg)](https://github.com/RustUse/use-constants#license)
 
-This workspace exists at the top level because these constants are reused across multiple RustUse sets, including `use-math`, `use-physics`, `use-chemistry`, `use-units`, `use-measure`, `use-optics`, `use-acoustics`, `use-wave`, `use-signal`, and `use-simulation`.
+Select mathematical, physical, chemical, astronomical, Earth and computing
+constants for `no_std` or standard Rust programs. Each domain is also available
+as an independent crate with zero dependencies. All values are plain numbers.
+The caller supplies unit conversions, measurement types and algorithms.
 
-## Crates
+## Quick start
 
-- `use-constants`: thin umbrella crate that re-exports the focused constants crates.
-- `use-math-constants`: pure mathematical constants such as `PI`, `TAU`, `E`, and common fractional multiples of pi.
-- `use-physical-constants`: exact SI-defined constants, derived physical constants, and well-known measured physical constants.
-- `use-chemical-constants`: chemical and thermodynamic constants such as the gas constant, Faraday constant, and standard reference values.
-- `use-computing-constants`: binary and decimal computing constants for bytes and common storage multiples.
-- `use-astronomical-constants`: astronomical distance constants and non-Earth body reference constants.
-- `use-earth-constants`: Earth, WGS84, geodesy-adjacent, and standard-environment constants.
+For the beta, enable only the two domains needed to calculate light travel time.
 
-## What Belongs Here
-
-- Plain exported constant values.
-- Small, domain-focused constant crates.
-- Constants that are shared across more than one RustUse domain.
-- Constants with clear units and scope.
-
-## What Does Not Belong Here
-
-- Unit conversion logic. That belongs in `use-units`.
-- Measurement abstractions. Those belong in `use-measure`.
-- Formula implementations. Those belong in the relevant domain crate.
-- Complex types or runtime lookup systems.
-
-## Usage
-
-Import directly from a focused crate when you only need one domain:
-
-```rust
-use use_math_constants::{PI, TAU};
-use use_physical_constants::SPEED_OF_LIGHT;
-
-let radius = 3.0_f64;
-let seconds = 2.0_f64;
-
-let circumference = TAU * radius;
-let light_distance = SPEED_OF_LIGHT * seconds;
-
-assert!(circumference > PI);
-assert!(light_distance > 0.0);
+```toml
+[dependencies]
+use-constants = { version = "=0.2.0-beta.1", features = ["astronomical-constants", "physical-constants"] }
 ```
 
-Earth-specific constants live in their own focused crate:
-
 ```rust
-use use_earth_constants::{EARTH_RADIUS_MEAN, STANDARD_GRAVITY, WGS84_A};
+# #[cfg(all(feature = "astronomical-constants", feature = "physical-constants"))]
+# {
+use use_constants::{astronomical, physical};
 
-assert!(EARTH_RADIUS_MEAN > 0.0);
-assert!(STANDARD_GRAVITY > 9.8);
-assert_eq!(WGS84_A, 6_378_137.0);
+let seconds = astronomical::ASTRONOMICAL_UNIT / physical::SPEED_OF_LIGHT;
+assert!((seconds - 499.004_784).abs() < 1.0e-6);
+# }
 ```
 
-Import through the umbrella crate when you want grouped access:
+## Features
+
+Default features are empty. `full` enables all 57 constants. Each feature
+exposes a short module at the crate root. `use_constants::prelude` re-exports
+the enabled modules and constants for explicit imports.
+
+| Feature | Module | Standalone crate | Constants |
+| --- | --- | --- | ---: |
+| `astronomical-constants` | `astronomical` | [`use-astronomical-constants`](https://docs.rs/use-astronomical-constants) | 4 |
+| `chemical-constants` | `chemical` | [`use-chemical-constants`](https://docs.rs/use-chemical-constants) | 5 |
+| `computing-constants` | `computing` | [`use-computing-constants`](https://docs.rs/use-computing-constants) | 11 |
+| `earth-constants` | `earth` | [`use-earth-constants`](https://docs.rs/use-earth-constants) | 9 |
+| `math-constants` | `math` | [`use-math-constants`](https://docs.rs/use-math-constants) | 17 |
+| `physical-constants` | `physical` | [`use-physical-constants`](https://docs.rs/use-physical-constants) | 11 |
 
 ```rust
-use use_constants::{math, physical};
-
-let radius = 3.0_f64;
-let seconds = 2.0_f64;
-
-let circumference = math::TAU * radius;
-let light_distance = physical::SPEED_OF_LIGHT * seconds;
-
-assert!(circumference > 0.0);
-assert!(light_distance > 0.0);
+# #[cfg(feature = "math-constants")]
+# {
+use use_constants::prelude::{PI, TAU};
+assert_eq!(TAU.to_bits(), (2.0 * PI).to_bits());
+# }
 ```
 
-The umbrella crate also exposes Earth constants:
+## Migrating from 0.1.0
 
-```rust
-use use_constants::earth;
+Enable `full` for the previous set of modules, or select individual features.
+Existing imports like `use_constants::math::PI` work with `math-constants`.
+The eight byte multiples from kilobyte and kibibyte through terabyte and
+tebibyte now use `u64`. Use checked conversion to `usize` for allocations.
 
-let radius = earth::EARTH_RADIUS_MEAN;
-let gravity = earth::STANDARD_GRAVITY;
-
-assert!(radius > 0.0);
-assert!(gravity > 9.8);
-```
-
-## Design Notes
-
-- APIs stay simple and explicit.
-- Constants are exposed as plain values, not wrappers.
-- Precision notes in the docs avoid overclaiming exactness.
-- Dependencies stay minimal and only exist where they clarify the data.
-- Geodesy algorithms, coordinate transforms, and unit conversions stay outside this workspace.
+Numerical updates include `CODATA 2022` vacuum values, more precise radiation
+constants and the derived `WGS 84` polar radius. Consult each domain for the
+unit, definition and applicable uncertainty. Exact definitions can still
+round in binary64.
 
 ## License
 
-Licensed under `MIT OR Apache-2.0`.
+MIT OR Apache-2.0. Requires Rust 1.95.0 or later.

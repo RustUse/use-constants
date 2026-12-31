@@ -1,43 +1,16 @@
 name: Facade Publish Readiness
-
-"on":
+on:
   workflow_dispatch:
-    inputs:
-      registry-ready:
-        description: Confirm that matching focused-crate versions are live on crates.io
-        required: true
-        type: boolean
 
 permissions:
   contents: read
 
 jobs:
   facade-release-readiness:
-    if: ${{ inputs.registry-ready }}
-    name: Facade Publish Dry Run
-    runs-on: ubuntu-latest
-    env:
-      FOCUSED_CRATES: >-
-        use-math-constants use-physical-constants use-chemical-constants use-computing-constants use-astronomical-constants use-earth-constants
+    name: Verify every child archive and rehearse the facade
+    runs-on: ubuntu-24.04
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v6
-
-      - name: Install stable Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          rustflags: ""
-          cache-workspaces: |
-            . -> target
-
-      - name: Confirm focused crates are visible on crates.io
-        run: |
-          for crate in $FOCUSED_CRATES; do
-            curl --fail --silent --show-error "https://crates.io/api/v1/crates/${crate}" > /dev/null
-          done
-
-      - name: List packaged facade files
-        run: cargo package --list -p use-constants
-
-      - name: Dry-run publish use-constants
-        run: cargo publish --dry-run --allow-dirty -p use-constants
+          persist-credentials: false
+      - run: python3 -B .github/automation/release.py readiness

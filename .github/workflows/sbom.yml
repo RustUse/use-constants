@@ -1,6 +1,7 @@
 name: SBOM
 
 "on":
+  pull_request:
   push:
     branches:
       - main
@@ -15,31 +16,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
       - name: Install stable Rust toolchain
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2
         with:
           rustflags: ""
           cache-workspaces: |
             . -> target
 
       - name: Install cargo-cyclonedx
-        run: cargo install cargo-cyclonedx --locked
+        run: cargo install cargo-cyclonedx --locked --version 0.5.10
 
       - name: Generate CycloneDX JSON SBOM
         shell: bash
         run: |
           cargo cyclonedx \
-            --manifest-path crates/use-constants/Cargo.toml \
+            --manifest-path Cargo.toml \
             --all-features \
             --format json \
             --spec-version 1.5 \
             --override-filename sbom.cyclonedx
-          cp crates/use-constants/sbom.cyclonedx.json sbom.cyclonedx.json
+          test -s sbom.cyclonedx.json
+          python3 -m json.tool sbom.cyclonedx.json > /dev/null
 
       - name: Upload SBOM artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-cyclonedx
           path: sbom.cyclonedx.json

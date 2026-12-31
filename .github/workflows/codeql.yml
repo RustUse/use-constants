@@ -1,12 +1,12 @@
 name: CodeQL
 
 "on":
-    pull_request:
+    workflow_call:
     push:
         branches:
             - main
     schedule:
-        - cron: "43 4 * * 1"
+        - cron: "45 4 * * 1"
 
 permissions:
     actions: read
@@ -25,22 +25,22 @@ jobs:
                     - rust
         steps:
             - name: Check out repository
-              uses: actions/checkout@v6
+              uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
 
             - name: Initialize CodeQL
-              uses: github/codeql-action/init@v4
+              uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
               with:
                   languages: ${{ matrix.language }}
 
             - name: Install stable Rust toolchain
-              uses: actions-rust-lang/setup-rust-toolchain@v1
+              uses: actions-rust-lang/setup-rust-toolchain@3f76200202540b8520e0c156f4476e06c333d410 # v2
               with:
                   rustflags: ""
                   cache-workspaces: |
                       . -> target
 
             - name: Build workspace for CodeQL
-              run: cargo build --workspace --all-features
+              run: cargo build --locked --workspace --all-features
 
             - name: Analyze with CodeQL
-              uses: github/codeql-action/analyze@v4
+              uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4

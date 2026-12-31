@@ -1,76 +1,60 @@
-# Releasing
+# Coordinated release
 
-This workspace uses a safety-first release flow. The first public crates.io wave should be
-published manually in dependency order, and follow-up releases can use the automated
-`release-plz` workflows after every crate in the workspace exists on crates.io.
+## Before approval
 
-## crates.io token setup
+Use RELEASE.md for the inventory. Run CONTRIBUTING.md checks and review the
+versioned notes. The Release Plan workflow verifies exact versions and package
+relationships. Automatic version bumps are disabled.
 
-1. Create or reuse a crates.io API token with publish access for the intended constants crates.
-2. Add the token to the GitHub repository secrets as `CARGO_REGISTRY_TOKEN`.
-3. Do not print the token in logs or local shell history.
+## Trusted Publishing
 
-## GitHub Actions secret
+Like rustuse-cli, [the release workflow](.github/workflows/release.yml)
+uses GitHub OIDC without a GitHub environment. Within this workflow, only the
+publication job can request a crates.io token. Only the finalization job can
+write tags and GitHub releases. There is no deployment reviewer prompt.
+Review who can run or change workflows, including on other branches. Check
+branch and tag protections before dispatch.
 
-- Secret name: `CARGO_REGISTRY_TOKEN`
+After the rename lands on `main`, update the facade and all six children
+listed in [RELEASE.md](RELEASE.md) before publishing any wave. Open
+**Settings → Trusted Publishing** for each crate.
 
-## Initial publish order
+1. Add a GitHub publisher with repository owner `RustUse`, repository name
+   `use-constants` and workflow filename `release.yml`. Leave the environment blank.
+2. Verify the new entry, then remove the old `release-plz-release.yml`
+   publisher. Keep **Require trusted publishing for all new versions** enabled.
 
-Publish the focused crates first, then publish the umbrella crate last:
+Confirm all seven crates have the new binding. A successful dry run cannot
+verify the registry's publisher settings.
 
-1. `use-math-constants`
-2. `use-physical-constants`
-3. `use-chemical-constants`
-4. `use-computing-constants`
-5. `use-astronomical-constants`
-6. `use-earth-constants`
-7. `use-constants`
+## Operator sequence
 
-`use-physical-constants` should be published before `use-chemical-constants` so the chemical crate
-can keep its cross-crate validation path intact during dry runs and follow-up releases. The
-umbrella crate `use-constants` should come last after all focused crates are visible on crates.io.
+Obtain explicit maintainer authorization for each mutation. Use the same
+reviewed full main SHA throughout. A merge, push or tag cannot start this
+workflow. Dispatch **Coordinated Release** on main with that SHA.
 
-## Local validation
+1. Choose `verify` for a read-only rehearsal. Check CI, including Windows GNU,
+   Publish Readiness, the SBOM and all security checks. Every wave verifies
+   all seven registry targets, including any already present in later waves.
+   Missing future versions are expected. Check drafts manually as the read-only
+   token may not see them. Finalization checks releases with write access before
+   creating a tag and again before creating the prerelease.
+2. After approval choose `independent`. Wait for all six verified registry
+   records before proceeding.
+3. Dispatch **Facade Publish Readiness** at the same main SHA to
+   verify every child and rehearse the facade against the live registry.
+4. After approval choose `facade`. Verify the beta archive and test an external
+   consumer pinned to `=0.2.0-beta.1` with both selected features and `full`.
+5. After explicit tag and release approval choose `finalize`. This checks all
+   seven archives again, creates the single lightweight facade tag and posts
+   the reviewed notes as a GitHub prerelease. Verify the tag SHA and release URL.
 
-Validate the workspace before any release work:
+## Recovery
 
-```sh
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-```
-
-Dry-run a focused crate locally:
-
-```sh
-cargo publish --dry-run --allow-dirty -p use-math-constants
-```
-
-Dry-run the umbrella crate only after the focused crates are live on crates.io:
-
-```sh
-cargo publish --dry-run --allow-dirty -p use-constants
-```
-
-## Post-initial-release automation
-
-After the first manual crates.io publish wave completes, the repository can use the release
-automation below.
-
-### Release PR automation
-
-- Workflow: `Release PR Automation`
-- Trigger: pushes to `main` or manual dispatch
-- Purpose: opens or updates a release pull request from `release-plz.toml`
-
-### Release publish automation
-
-- Workflow: `Release Publish Automation`
-- Trigger: pushes to `main` when `CRATES_IO_AUTOPUBLISH_ENABLED` is `true`, or manual dispatch
-- Required manual input: `post-initial-release = true`
-- Purpose: confirms every published crate already exists on crates.io, then runs `release-plz`
-
-## Permanent version warning
-
-Published crates.io versions are permanent. Verify metadata, crate ordering, and changelog inputs
-before any real publish.
+A timeout, missing prerequisite, yanked version, checksum failure or conflicting
+source stops progress. Inspect the registry and logs first. For propagation or
+token failures, request approval to repeat the same wave with the original SHA.
+Matching archives are skipped. Finalization can resume after tag creation and
+will leave a matching prerelease intact. Never overwrite a tag or republish a
+version. If main moved or provenance differs, stop for a new reviewed plan.
+Keep every RustUse version below 0.3.0 until the owner manually changes policy.
